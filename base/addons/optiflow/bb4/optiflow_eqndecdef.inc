@@ -535,11 +535,9 @@ $ifi %maritime_carbon_budget%==yes + SUM((IA,S,T)$(AAAOPTIFLOW(IA) AND FLOWFROMT
 $ifi %maritime_carbon_budget%==yes       VFLOW(IY411,IA,'CO2_Grid','CO2_CU','CO2_FLOW_OCC',S,T) * IHOURSINST(S,T)
 $ifi %maritime_carbon_budget%==yes   )
 * Biogas leakage counts in the maritime budget only for LBG: removed at the biogas plants, charged on the methane entering liquefaction
-* Leakage 0.0062083333 t CO2e/GJ biogas (1% CH4). Per GJ methane: upgraded / 0.9905 = 0.006267878176005; methanated / 1.674 = 0.003708681800080
-$ifi %maritime_carbon_budget%==yes + 0.006267878176005 * SUM((IA,IPROCFROM,IPROCTO,S,T)$(AAAOPTIFLOW(IA) AND FLOWFROMTOPROC(IY411,IA,IPROCFROM,IPROCTO,'SNG_FLOW') AND PROCTECHTYPE(IPROCFROM,'Biogas_Upgrading_Y') AND PROCTECHTYPE(IPROCTO,'Biogas_Liquefaction_Y')),
-$ifi %maritime_carbon_budget%==yes       VFLOW(IY411,IA,IPROCFROM,IPROCTO,'SNG_FLOW',S,T) * IHOURSINST(S,T)
-$ifi %maritime_carbon_budget%==yes   )
-$ifi %maritime_carbon_budget%==yes + 0.003708681800080 * SUM((IA,IPROCFROM,IPROCTO,S,T)$(AAAOPTIFLOW(IA) AND FLOWFROMTOPROC(IY411,IA,IPROCFROM,IPROCTO,'SNG_FLOW') AND PROCTECHTYPE(IPROCFROM,'Methanation_Y') AND PROCTECHTYPE(IPROCTO,'Biogas_Liquefaction_Y')),
+* Charge per GJ methane = biogas leakage (Biogas_Dry CO2PROC, t CO2e/GJ biogas; dry and wet equal) / methane yield of the upstream plant (upgrading 0.9905, methanation 1.674)
+$ifi %maritime_carbon_budget%==yes + SUM((IA,IPROCFROM,IPROCTO,S,T)$(AAAOPTIFLOW(IA) AND FLOWFROMTOPROC(IY411,IA,IPROCFROM,IPROCTO,'SNG_FLOW') AND (PROCTECHTYPE(IPROCFROM,'Biogas_Upgrading_Y') OR PROCTECHTYPE(IPROCFROM,'Methanation_Y')) AND PROCTECHTYPE(IPROCTO,'Biogas_Liquefaction_Y')),
+$ifi %maritime_carbon_budget%==yes       PROCINOUTFLOW(IY411,IA,'Biogas_Dry','BIOGAS_FLOW_DRY','CO2PROC_FLOW','IONEONE') / PROCINOUTFLOW(IY411,IA,IPROCFROM,'BIOGAS_FLOW','SNG_FLOW','IONEONE') *
 $ifi %maritime_carbon_budget%==yes       VFLOW(IY411,IA,IPROCFROM,IPROCTO,'SNG_FLOW',S,T) * IHOURSINST(S,T)
 $ifi %maritime_carbon_budget%==yes   )
 $ifi %maritime_carbon_budget%==yes - SUM((IA,IPROCFROM,S,T)$(AAAOPTIFLOW(IA) AND (SAMEAS(IPROCFROM,'Biogas_Dry') OR SAMEAS(IPROCFROM,'Biogas_Wet')) AND FLOWFROMTOPROC(IY411,IA,IPROCFROM,'CO2_Sink','CO2PROC_FLOW')),
