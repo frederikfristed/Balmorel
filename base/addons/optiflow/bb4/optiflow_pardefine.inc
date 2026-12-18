@@ -478,11 +478,11 @@ TECH_GROUP_AS_PROC(PROC) = YES$(SUM(TECH_GROUP$(SAMEAS(PROC,TECH_GROUP)),1));
 * Same GROWTHMODE switch (Y_FIRST_CAP / Y_LIN_ADD / Y_EXP_ADD) and the same per-region
 * structure; the unit is the process capacity unit (U/h), not MW, and the processes of a
 * group are found through PROCTECHTYPE instead of GDATA(G,'GDTECHGROUP').
-PARAMETER EXPANSION_OPTIFLOW(YYY,RRR,TECH_GROUP,GROWTHMODE)    "Expansion rates for OptiFlow technologies (U/h)"   %semislash%
+PARAMETER EXPANSION_OPTIFLOW(YYY,TECH_GROUP,GROWTHMODE)    "Europe-wide expansion rates for OptiFlow technologies (U/h)"   %semislash%
 $if     EXIST '../data/OPTIFLOW_EXPANSION.inc' $INCLUDE      '../data/OPTIFLOW_EXPANSION.inc';
 $if not EXIST '../data/OPTIFLOW_EXPANSION.inc' $INCLUDE '../../base/data/OPTIFLOW_EXPANSION.inc';
 
-PARAMETER IPREV_VPROCKAPNEW_SUM(YYY,RRR,TECH_GROUP) "Installed OptiFlow capacity by region and tech group at the end of the previous model year, used by QEXPANSION_OPTIFLOW (U/h)";
+PARAMETER IPREV_VPROCKAPNEW_SUM(YYY,TECH_GROUP) "Installed OptiFlow capacity by tech group in all OptiFlow areas at the end of the previous model year, used by QEXPANSION_OPTIFLOW (U/h)";
 *--- End of capacity growth restrictions by Technology Group (OptiFlow) --------
 
 *--- Europe-wide budget on new CO2 storage injection capacity -----------------

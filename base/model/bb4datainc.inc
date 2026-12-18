@@ -463,7 +463,7 @@ $include "../../base/addons/_hooks/subtechgroupkpotadditions.inc"
 
 SET GROWTHMODE /Y_FIRST_CAP, Y_LIN_ADD, Y_EXP_ADD, Y_EXP_WEIGHT/;
 
-PARAMETER EXPANSION_RENEWABLE (YYY,RRR,TECH_GROUP,GROWTHMODE)    "Expansion rates for renewable technologies (MW)"   %semislash%
+PARAMETER EXPANSION_RENEWABLE (YYY,TECH_GROUP,GROWTHMODE)    "Europe-wide expansion rates for renewable technologies (MW)"   %semislash%
 $if     EXIST '../data/EXPANSION_RENEWABLE.inc' $INCLUDE      '../data/EXPANSION_RENEWABLE.inc';
 $if not EXIST '../data/EXPANSION_RENEWABLE.inc' $INCLUDE '../../base/data/EXPANSION_RENEWABLE.inc';
 %semislash%;

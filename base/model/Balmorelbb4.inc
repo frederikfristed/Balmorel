@@ -629,8 +629,8 @@ PARAMETER IINVYEARG_LEFT(Y,Y,G)      "Remaining years of the lifetime of G of an
 PARAMETER IINVYEARX_LEFT(Y,Y)        "Remaining years of the lifetime of a transmission line investment made in Y (first index) at the beggining of Y (second index) (years)";
 PARAMETER IN_INV_G(Y,G)              "Number of investments made OF G within Y (fraction)";
 PARAMETER IN_INV_X(Y)                "Number of investments made OF a transmission line within Y (fraction)";
-PARAMETER IPREV_VGKN_SUM(Y,RRR,TECH_GROUP) "Installed capacity by region and tech group at the end of the previous model year, used by QEXPANSION_RENEWABLE (MW)";
-PARAMETER IVRE_ADD(Y,RRR,TECH_GROUP,*) "Allowed new capacity by region and tech group after the first model year, used by QEXPANSION_RENEWABLE: LIN, EXP, GROWTH, REPLACE, TOTAL (MW)";
+PARAMETER IPREV_VGKN_SUM(Y,TECH_GROUP) "Installed capacity by tech group in all regions at the end of the previous model year, used by QEXPANSION_RENEWABLE (MW)";
+PARAMETER IVRE_ADD(Y,TECH_GROUP,*) "Allowed new capacity by tech group in all regions, used by QEXPANSION_RENEWABLE: LIN, EXP, GROWTH (after the first model year), REPLACE, TOTAL (MW)";
 
 
 *------------ Calculation of IYHASANNUITYG and IYHASANNUITYX to include/exclude the payment of the annuities---------------------
@@ -1229,7 +1229,7 @@ EQUATIONS
    QKSUBTECHGROUPC(Y,C,TECH_GROUP,SUBTECH_GROUP)   "Maximum capacity by year, country and subtechnology group (MW)"
    QKSUBTECHGROUPR(Y,RRR,TECH_GROUP,SUBTECH_GROUP) "Maximum capacity by year, region and subtechnology group (MW)"
    QKSUBTECHGROUPA(Y,AAA,TECH_GROUP,SUBTECH_GROUP) "Maximum capacity by year, area and subtechnology group (MW)"
-   QEXPANSION_RENEWABLE(Y,RRR,TECH_GROUP) "Expansion rates for renewable technologies (MW)"
+   QEXPANSION_RENEWABLE(Y,TECH_GROUP) "Europe-wide expansion rates for renewable technologies (MW)"
 
    QGMINFUELC(Y,C,FFF)      "Minimum electricity generation year, country and fuel (MWh)"
    QGMAXFUELC(Y,C,FFF)      "Maximum electricity generation year, country and fuel (MWh)"
@@ -2124,13 +2124,14 @@ $ifi %DECOM%==yes   -VDECOM_EXO_ACCUM(IY411,IA,G)$IGDECOMEXOPOT(IY411,IA,G)
 
 *--- Capacity growth restrictions by Sub Technology Group--------------------------------------------
 
-QEXPANSION_RENEWABLE(IY411,IR,TECH_GROUP)$
-  (SUM(SUBTECH_GROUP$SUBTECHGROUPKPOT(IR,TECH_GROUP,SUBTECH_GROUP), 1) > 0
-   AND SUM(GROWTHMODE, EXPANSION_RENEWABLE(IY411,IR,TECH_GROUP,GROWTHMODE)) > 0) ..
+* One Europe-wide limit per tech group and model year: new capacity summed over all regions.
+* Where it is built is left to the model; SUBTECHGROUPKPOT caps each region's resource.
+QEXPANSION_RENEWABLE(IY411,TECH_GROUP)$
+  (SUM(GROWTHMODE, EXPANSION_RENEWABLE(IY411,TECH_GROUP,GROWTHMODE)) > 0) ..
 
-*Sum additional allowed investments by technology group across all subtechnology groups
+*Sum additional allowed investments by technology group across all regions and subtechnology groups
     SUM(
-      SUBTECH_GROUP$SUBTECHGROUPKPOT(IR,TECH_GROUP,SUBTECH_GROUP),
+      (IR,SUBTECH_GROUP)$SUBTECHGROUPKPOT(IR,TECH_GROUP,SUBTECH_GROUP),
       SUM(
         IAGK_HASORPOT(IY411,IA,G)$(
             RRRAAA(IR,IA)
@@ -2143,18 +2144,18 @@ QEXPANSION_RENEWABLE(IY411,IR,TECH_GROUP)$
     )
     =L=
 
-*IPREV_VGKN_SUM = installed capacity of the tech group in the region at the end of the previous
+*IPREV_VGKN_SUM = installed capacity of the tech group in all regions at the end of the previous
 *model year (Balmorelbb4.sim). Same structure as QEXPANSION_OPTIFLOW.
 
 *Start-up limit: first model year, or no capacity installed yet
-  EXPANSION_RENEWABLE(IY411,IR,TECH_GROUP,'Y_FIRST_CAP')
+  EXPANSION_RENEWABLE(IY411,TECH_GROUP,'Y_FIRST_CAP')
     $((SUM(IY402$IY411PREVY(IY411,IY402), 1) EQ 0)
       OR
-      (IPREV_VGKN_SUM(IY411,IR,TECH_GROUP) EQ 0)) +
+      (IPREV_VGKN_SUM(IY411,TECH_GROUP) EQ 0)) +
 
-*Subsequent model year: growth allowance (linear and exponential terms combined by Y_EXP_WEIGHT)
-*plus replacement of the lifetime decommissioning in the step (Balmorelbb4.sim, IVRE_ADD)
-  IVRE_ADD(IY411,IR,TECH_GROUP,'TOTAL')
+*Subsequent model year: growth allowance (linear and exponential terms combined by Y_EXP_WEIGHT);
+*every model year: replacement of the lifetime decommissioning in the step (Balmorelbb4.sim, IVRE_ADD)
+  IVRE_ADD(IY411,TECH_GROUP,'TOTAL')
 ;
 
 

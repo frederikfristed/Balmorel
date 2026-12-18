@@ -84,26 +84,24 @@ VFLOWBUFFER.FX(Y,IA,PROCBUFFER,FLOW,S,T)$((IENTERPROC(Y,IA,PROCBUFFER,FLOW) OR I
     = (SOSIBUBOUND(Y,IA,PROCBUFFER,FLOW,'ILOUPFX_FX')*SOSIBUFLOW_VAR_T(IA,PROCBUFFER,FLOW,S,T)) / ISOSIBUFLOW_SUMST(IA,PROCBUFFER,FLOW);
 
 
-* Helper for QEXPANSION_OPTIFLOW: installed capacity of the tech group in the region at the end
+* Helper for QEXPANSION_OPTIFLOW (Europe-wide): installed capacity of the tech group in all OptiFlow areas at the end
 * of the previous model year = existing capacity (PROCKAPFX) in that year plus all OptiFlow
 * investments up to and including that year. Mirrors IPREV_VGKN_SUM (Balmorelbb4.sim).
 * VPROCKAPNEW of earlier model years is fixed by optiflow_varassign.inc, so this is a constant
 * by the time the equation is built.
 $ifi not %inv%==yes $goto NO_OPTIFLOW_EXPANSION_SIM
 
-IPREV_VPROCKAPNEW_SUM(Y,IR,TECH_GROUP) = 0;
-IPREV_VPROCKAPNEW_SUM(IY411,IR,TECH_GROUP) =
+IPREV_VPROCKAPNEW_SUM(Y,TECH_GROUP) = 0;
+IPREV_VPROCKAPNEW_SUM(IY411,TECH_GROUP) =
   SUM(IY402$IY411PREVY(IY411,IY402),
     SUM((Y,IA,PROC)$(
         YVALUE(Y) LE YVALUE(IY402)
-        AND RRRAAA(IR,IA)
         AND AAAOPTIFLOW(IA)
         AND PROCTECHTYPE(PROC,TECH_GROUP)
         AND IAPROCKAPNEW(Y,IA,PROC)
       ), VPROCKAPNEW.L(Y,IA,PROC))
   + SUM((IA,PROC,FLOW,IFLOWINOUT)$(
-        RRRAAA(IR,IA)
-        AND AAAOPTIFLOW(IA)
+        AAAOPTIFLOW(IA)
         AND PROCTECHTYPE(PROC,TECH_GROUP)
         AND PROCKAPDATA(IY402,PROC,FLOW,IFLOWINOUT)
       ), PROCKAPFX(IY402,IA,PROC,FLOW,IFLOWINOUT)));

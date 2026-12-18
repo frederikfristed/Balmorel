@@ -55,7 +55,7 @@ $ifi %inv%==yes  EQUATION QPROCKAP_UP(Y,AAA,IPROCFROM,IPROCTO,FLOW,S,T)         
 $ifi %inv%==yes  EQUATION QPROCKAUP_SCALE1(Y,AAA,PROC)   "Equation for modelling economy of scale of new investments" ;
 $ifi %inv%==yes  EQUATION QPROCKAUP_SCALE2(Y,AAA,PROC)   "Equation for modelling economy of scale of new investments"  ;
 $ifi %inv%==yes  EQUATION QPROCKAP_DEC(Y,AAA,IPROCFROM,IPROCTO,FLOW,S,T) "Equation for modelling of decomissioning plants";
-$ifi %inv%==yes  EQUATION QEXPANSION_OPTIFLOW(Y,RRR,TECH_GROUP)   'Expansion rates for OptiFlow technologies (U/h)';
+$ifi %inv%==yes  EQUATION QEXPANSION_OPTIFLOW(Y,TECH_GROUP)   'Europe-wide expansion rates for OptiFlow technologies (U/h)';
 $ifi %inv%==yes  EQUATION QEXPANSION_CO2STORAGE(Y)   'Europe-wide budget on new CO2 storage injection capacity (tCO2/h)';
 
 *** Investment in transport capacity
@@ -479,25 +479,24 @@ QPROCKAP_UP(IY411,IA,IPROCFROM,IPROCTO,FLOW,S,T)$(
 VPROCKAPNEW.UP(Y,IA,IPROC)$(VPROCKAPMAXINV(Y,IA,IPROC)) = (VPROCKAPMAXINV(Y,IA,IPROC)) ;
 
 *--- Capacity growth restrictions by Technology Group -------------------------
-* OptiFlow counterpart of QEXPANSION_RENEWABLE (Balmorelbb4.inc). Same three-way
-* GROWTHMODE switch on EXPANSION_OPTIFLOW, same regions, same first-year fallback.
-* Differences, all forced by OptiFlow's data model:
+* OptiFlow counterpart of QEXPANSION_RENEWABLE (Balmorelbb4.inc): one Europe-wide limit per
+* tech group and model year, same first-year fallback. Differences, forced by OptiFlow's data model:
 *   - processes of a group come from PROCTECHTYPE, not GDATA(G,'GDTECHGROUP');
 *   - the left-hand side is VPROCKAPNEW in U/h, not VGKN in MW;
+*   - the linear and exponential terms are added (start-up pace plus growth on the stock);
 *   - there is no SUBTECHGROUPKPOT gate. Saturation for these technologies sits
 *     downstream (e.g. the CO2_Seq_Buffer bound caps the DAC-to-storage chain),
 *     so the equation exists wherever EXPANSION_OPTIFLOW has data.
 
 $ifi not %inv%==yes $goto NO_OPTIFLOW_EXPANSION
 
-QEXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP)$
-  (SUM(GROWTHMODE, EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,GROWTHMODE)) > 0) ..
+QEXPANSION_OPTIFLOW(IY411,TECH_GROUP)$
+  (SUM(GROWTHMODE, EXPANSION_OPTIFLOW(IY411,TECH_GROUP,GROWTHMODE)) > 0) ..
 
-*Sum additional allowed investments by technology group across the region's OptiFlow areas
+*Sum additional allowed investments by technology group across all OptiFlow areas
     SUM(
       (IA,PROC)$(
-          RRRAAA(IR,IA)
-          AND AAAOPTIFLOW(IA)
+          AAAOPTIFLOW(IA)
           AND PROCTECHTYPE(PROC,TECH_GROUP)
           AND IAPROCKAPNEW(IY411,IA,PROC)
       ),
@@ -506,29 +505,29 @@ QEXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP)$
     =L=
 
 *First model year --> Fixed investment limit
-  EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,'Y_FIRST_CAP')
+  EXPANSION_OPTIFLOW(IY411,TECH_GROUP,'Y_FIRST_CAP')
     $((SUM(IY402$IY411PREVY(IY411,IY402), 1) EQ 0)
       OR
-      (IPREV_VPROCKAPNEW_SUM(IY411,IR,TECH_GROUP) EQ 0)) +
+      (IPREV_VPROCKAPNEW_SUM(IY411,TECH_GROUP) EQ 0)) +
 
 *Subsequent model year (linear growth)
-      EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,'Y_LIN_ADD')
+      EXPANSION_OPTIFLOW(IY411,TECH_GROUP,'Y_LIN_ADD')
         $((SUM(IY402$IY411PREVY(IY411,IY402), 1) GT 0)
-          AND (IPREV_VPROCKAPNEW_SUM(IY411,IR,TECH_GROUP) GT 0)
-          AND EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,'Y_LIN_ADD')) *
+          AND (IPREV_VPROCKAPNEW_SUM(IY411,TECH_GROUP) GT 0)
+          AND EXPANSION_OPTIFLOW(IY411,TECH_GROUP,'Y_LIN_ADD')) *
           (YVALUE(IY411) - SUM(Y$IY411PREVY(IY411,Y), YVALUE(Y))) +
 
 *Subsequent model year (exponential growth)
-    (IPREV_VPROCKAPNEW_SUM(IY411,IR,TECH_GROUP)
+    (IPREV_VPROCKAPNEW_SUM(IY411,TECH_GROUP)
       * (
         POWER(
-          1 + EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,'Y_EXP_ADD'),
+          1 + EXPANSION_OPTIFLOW(IY411,TECH_GROUP,'Y_EXP_ADD'),
           YVALUE(IY411) - SUM(IY402$IY411PREVY(IY411,IY402), YVALUE(IY402))
         ) - 1
       ))
     $((SUM(IY402$IY411PREVY(IY411,IY402), 1) GT 0)
-      AND (IPREV_VPROCKAPNEW_SUM(IY411,IR,TECH_GROUP) GT 0)
-      AND EXPANSION_OPTIFLOW(IY411,IR,TECH_GROUP,'Y_EXP_ADD'))
+      AND (IPREV_VPROCKAPNEW_SUM(IY411,TECH_GROUP) GT 0)
+      AND EXPANSION_OPTIFLOW(IY411,TECH_GROUP,'Y_EXP_ADD'))
 ;
 
 *--- Europe-wide budget on new CO2 storage injection capacity -----------------
