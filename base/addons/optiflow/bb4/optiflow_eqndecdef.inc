@@ -582,7 +582,7 @@ QPROCEXIMKAP(IY411,IAE,IAI,IPROC,S,T)$EXIMKAPDOMAIN(IY411,IAE,IAI,IPROC)..
   SUM(FLOW$EXIMKAPFLOW(IY411,IPROC,FLOW), VFLOWTRANS(IY411,IAE,IAI,IPROC,FLOW,S,T))
 ;
 
-* Symmetric capacity investments, only for two-way links (a one-way link, e.g. onshore to offshore storage, has no reverse to match)
+* Symmetric capacity investments, only for two-way links (a one-way link has no reverse to match)
 QPROCEXIMKAP_SYMMETRY(IY411,IAE,IAI,IPROC)$(ITRANSFROMTOPROC(IPROC,IAE,IAI) AND ITRANSFROMTOPROC(IPROC,IAI,IAE) AND IAPROCEXIMKAPNEW(IY411,IAE,IAI,IPROC))..
 
   VPROCEXIMKAPACCUMNET(IY411,IAE,IAI,IPROC)
