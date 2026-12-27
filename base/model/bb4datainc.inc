@@ -717,13 +717,25 @@ $if     EXIST '../data/XMAXINV.inc' $INCLUDE         '../data/XMAXINV.inc';
 $if not EXIST '../data/XMAXINV.inc' $INCLUDE '../../base/data/XMAXINV.inc';
 %semislash%;
 
-*** Parameters for relative cost increase from underwater share (electricity transmission)
+* HVDC converter pair on HVDC links. Charged on top of XINVCOST and not scaled by X_GEOMULT.
+PARAMETER XINVCOST_HVDC(IRRRE,IRRRI)  'HVDC converter pair on HVDC links (Money/MW)'
+$if     EXIST '../data/XINVCOST_HVDC.inc' $INCLUDE         '../data/XINVCOST_HVDC.inc';
+$if not EXIST '../data/XINVCOST_HVDC.inc' $INCLUDE '../../base/data/XINVCOST_HVDC.inc';
+%semislash%;
+
+* Fixed O&M of electricity lines (this file) and hydrogen pipelines (hydrogen add-on).
+SCALAR TRANS_FIXOM 'Fixed O&M of electricity lines and hydrogen pipelines (share of investment cost per year)'
+$if     EXIST '../data/TRANS_FIXOM.inc' $INCLUDE         '../data/TRANS_FIXOM.inc';
+$if not EXIST '../data/TRANS_FIXOM.inc' $INCLUDE '../../base/data/TRANS_FIXOM.inc';
+%semislash%;
+
+*** Parameters for relative cost increase from underwater share (electricity and hydrogen transmission)
 PARAMETER TRANSSHARE_SUBSEA(IRRRE,IRRRI)  'Fraction of corridor length between IRE and IRI that is underwater'
 $if     EXIST '../data/TRANSSHARE_SUBSEA.inc' $INCLUDE         '../data/TRANSSHARE_SUBSEA.inc';
 $if not EXIST '../data/TRANSSHARE_SUBSEA.inc' $INCLUDE '../../base/data/TRANSSHARE_SUBSEA.inc';
 %semislash%;
 
-*Parameters for relative cost increase from mountainous share (electricity transmission)
+*Parameters for relative cost increase from mountainous share (electricity and hydrogen transmission)
 PARAMETER TRANSSHARE_MOUNTAIN(IRRRE,IRRRI)  'Fraction of corridor length between IRE and IRI in mountainous regions'
 $if     EXIST '../data/TRANSSHARE_MOUNTAIN.inc' $INCLUDE         '../data/TRANSSHARE_MOUNTAIN.inc';
 $if not EXIST '../data/TRANSSHARE_MOUNTAIN.inc' $INCLUDE '../../base/data/TRANSSHARE_MOUNTAIN.inc';

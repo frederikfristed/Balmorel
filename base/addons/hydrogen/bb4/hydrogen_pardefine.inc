@@ -59,6 +59,15 @@ $if not EXIST '../data/HYDROGEN_XH2INVCOST_NGTOH2.inc' $INCLUDE '../../base/data
 $if     EXIST '../data/HYDROGEN_XH2COST.inc' $INCLUDE         '../data/HYDROGEN_XH2COST.inc';
 $if not EXIST '../data/HYDROGEN_XH2COST.inc' $INCLUDE '../../base/data/HYDROGEN_XH2COST.inc';
 
+* Geography multiplier for hydrogen pipelines: the same subsea and mountain shares as
+* electricity lines and CO2 pipelines, applied to the onshore base cost in XH2INVCOST.
+PARAMETER XH2_GEOMULT(IRRRE,IRRRI) 'Relative cost multiplier for H2 pipelines accounting for underwater and mountainous shares';
+
+XH2_GEOMULT(IRE,IRI) =
+  + TRANSSHARE_SUBSEA(IRE,IRI)          * (SUBSEA_REL_INCR - 1)
+  + TRANSSHARE_MOUNTAIN(IRE,IRI)        * (MOUNTAIN_REL_INCR  - 1)
+;
+
 $if     EXIST '../data/HYDROGEN_XH2LOSS.inc' $INCLUDE         '../data/HYDROGEN_XH2LOSS.inc';
 $if not EXIST '../data/HYDROGEN_XH2LOSS.inc' $INCLUDE '../../base/data/HYDROGEN_XH2LOSS.inc';
 
